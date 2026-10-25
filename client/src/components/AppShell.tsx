@@ -1,4 +1,14 @@
-import { CalendarDays, House, LogOut, Moon, QrCode, Smartphone, Sun, type LucideIcon } from 'lucide-react';
+import {
+  CalendarDays,
+  ClipboardCheck,
+  House,
+  LogOut,
+  Moon,
+  QrCode,
+  Smartphone,
+  Sun,
+  type LucideIcon,
+} from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import DeviceBanner from '@/components/DeviceBanner';
 import { Button } from '@/components/ui/Button';
@@ -18,6 +28,7 @@ const NAV: NavItem[] = [
   { to: '/beranda', label: 'Beranda', icon: House },
   { to: '/jadwal', label: 'Jadwal', icon: CalendarDays },
   { to: '/perangkat', label: 'Perangkat', icon: Smartphone, roles: ['HRD', 'ADMIN'] },
+  { to: '/tinjauan', label: 'Tinjauan', icon: ClipboardCheck, roles: ['HRD', 'ADMIN'] },
   { to: '/qr-lokasi', label: 'QR Lokasi', icon: QrCode, roles: ['HRD', 'ADMIN'] },
 ];
 

@@ -9,6 +9,7 @@ import Beranda from '@/pages/Beranda';
 import Devices from '@/pages/Devices';
 import LocationQr from '@/pages/LocationQr';
 import Login from '@/pages/Login';
+import Reviews from '@/pages/Reviews';
 import Schedule from '@/pages/Schedule';
 
 /** Halaman di dalamnya hanya untuk yang sudah login; yang belum diarahkan ke /login. */
@@ -61,6 +62,14 @@ export default function App() {
           element={
             <RequireRole roles={['HRD', 'ADMIN']}>
               <Devices />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/tinjauan"
+          element={
+            <RequireRole roles={['HRD', 'ADMIN']}>
+              <Reviews />
             </RequireRole>
           }
         />

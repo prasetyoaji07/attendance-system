@@ -46,3 +46,35 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
   return body as T;
 }
+
+/**
+ * Ambil berkas biner (mis. foto selfie) sebagai Blob. JWT + X-Device-Id sama seperti api(), tanpa Content-Type JSON.
+ * Galat server dibaca sama seperti api(): ApiError(status, code, message). Server tidak terjangkau: ApiError(0, 'NETWORK', ...).
+ */
+export async function apiBlob(path: string, init: RequestInit = {}): Promise<Blob> {
+  const token = getToken();
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      ...init,
+      headers: {
+        [DEVICE_HEADER]: getDeviceId(),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...init.headers,
+      },
+    });
+  } catch {
+    throw new ApiError(0, 'NETWORK', 'Tidak bisa terhubung ke server. Cek koneksimu lalu coba lagi ya.');
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    const e = body?.error;
+    const unreachable = res.status === 502 || res.status === 503 || res.status === 504;
+    const fallbackCode = unreachable ? 'SERVER_UNAVAILABLE' : 'UNKNOWN';
+    const fallbackMessage = unreachable
+      ? 'Server sedang tidak bisa dijangkau. Tunggu sebentar lalu coba lagi ya.'
+      : 'Terjadi kesalahan. Coba lagi ya.';
+    throw new ApiError(res.status, e?.code ?? fallbackCode, e?.message ?? fallbackMessage, e?.details);
+  }
+  return res.blob();
+}
