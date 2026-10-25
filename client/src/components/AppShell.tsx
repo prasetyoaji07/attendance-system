@@ -121,16 +121,16 @@ export default function AppShell() {
           <NavLink
             key={to}
             to={to}
-            className="flex h-16 flex-1 items-center justify-center text-caption font-semibold"
+            className="flex h-16 min-w-0 flex-1 items-center justify-center text-caption font-semibold"
           >
             {({ isActive }) => (
               <span
-                className={`flex flex-col items-center gap-1 rounded-full px-4 py-1.5 transition-colors ${
+                className={`flex min-w-0 max-w-full flex-col items-center gap-1 rounded-full px-2 py-1.5 transition-colors sm:px-4 ${
                   isActive ? 'bg-primary-500 text-white' : 'text-muted'
                 }`}
               >
                 <Icon size={22} strokeWidth={1.75} />
-                {label}
+                <span className="max-w-full truncate whitespace-nowrap">{label}</span>
               </span>
             )}
           </NavLink>
