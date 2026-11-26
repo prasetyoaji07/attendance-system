@@ -19,7 +19,12 @@ export function createApp() {
     } catch {
       db = 'down';
     }
-    res.json({ status: 'ok', db, time: new Date().toISOString() });
+    // 503 saat database tidak terjangkau, supaya pemanggil (tombol bangun server demo, monitor) tidak menganggap server siap.
+    res.status(db === 'ok' ? 200 : 503).json({
+      status: db === 'ok' ? 'ok' : 'degraded',
+      db,
+      time: new Date().toISOString(),
+    });
   });
 
   app.use('/api', apiRouter);
