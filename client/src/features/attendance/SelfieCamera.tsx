@@ -21,6 +21,8 @@ interface Props {
   onCancel: () => void;
   /** Dipanggil tepat saat "Ambil foto" ditekan; hasilnya dicetak di pojok bawah foto (jamnya jadi segar). */
   getOverlayLines?: () => string[];
+  /** Mengganti catatan privasi di bawah pratinjau (mis. untuk akun demo). Kosong = catatan bawaan. */
+  notice?: string;
 }
 
 /*
@@ -28,7 +30,7 @@ interface Props {
  * Pola dialog sama dengan QrScanner (modal di desktop, bottom sheet di HP).
  * Pengecualian token: warna overlay rgba(11,13,20,0.5) disalin dari ConfirmDialog.
  */
-export function SelfieCamera({ open, title, onResult, onCancel, getOverlayLines }: Props) {
+export function SelfieCamera({ open, title, onResult, onCancel, getOverlayLines, notice }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [cam, setCam] = useState<CamState>('starting');
   const [phase, setPhase] = useState<Phase>('camera');
@@ -166,7 +168,9 @@ export function SelfieCamera({ open, title, onResult, onCancel, getOverlayLines 
           )}
         </div>
 
-        <p className="mt-3 text-caption text-muted">Fotomu hanya dilihat HRD dan dihapus otomatis setelah 30 hari.</p>
+        <p className="mt-3 text-caption text-muted">
+          {notice ?? 'Fotomu hanya dilihat HRD dan dihapus otomatis setelah 30 hari.'}
+        </p>
 
         <div className="mt-6 flex flex-col-reverse gap-3 md:flex-row md:justify-end">
           {phase === 'preview' ? (

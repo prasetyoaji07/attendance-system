@@ -22,6 +22,10 @@ import { useAuth } from '@/lib/auth';
 /** Salinan RULES.maxGpsAccuracyM server (hanya untuk tanda "GPS lemah" di layar; server tetap penentu). */
 const MAX_ACCURACY_M = 50;
 
+/** Catatan di layar selfie untuk akun demo: pengunjung portfolio tidak perlu memakai wajahnya. */
+const DEMO_SELFIE_NOTICE =
+  'Mode demo: ini hanya simulasi. Foto tidak harus wajahmu, foto apa saja boleh. Foto disimpan sementara dan bisa terlihat oleh pengguna demo lain.';
+
 /** Titik tengah (middle dot). Ditulis sebagai escape supaya aman dari masalah encoding file. */
 const DOT = '\u00b7';
 
@@ -416,6 +420,7 @@ export default function Beranda() {
         onResult={handleSelfie}
         onCancel={() => setSelfieOpen(false)}
         getOverlayLines={buildSelfieLines}
+        notice={demo ? DEMO_SELFIE_NOTICE : undefined}
       />
     </div>
   );
