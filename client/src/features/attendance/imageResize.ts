@@ -9,6 +9,9 @@ export interface JpegShot {
   /** Data URL untuk pratinjau di <img>. */
   previewUrl: string;
   bytes: number;
+  /** Ukuran akhir gambar (piksel). */
+  width: number;
+  height: number;
 }
 
 const TARGET_BYTES = 200_000;
@@ -57,7 +60,8 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number)
  */
 function drawOverlay(ctx: CanvasRenderingContext2D, w: number, h: number, lines: string[]) {
   if (lines.length === 0) return;
-  const fontPx = Math.max(10, Math.round(w / 40));
+  // Foto portrait (HP) sempit, jadi font dihitung dari lebar dengan pembagi lebih kecil agar tetap terbaca.
+  const fontPx = Math.max(12, Math.round(w / 28));
   const pad = Math.round(fontPx * 0.6);
   const lineH = Math.round(fontPx * 1.3);
   ctx.font = `${fontPx}px sans-serif`;
@@ -100,5 +104,5 @@ export async function captureJpeg(video: HTMLVideoElement, overlayLines: string[
 
   const previewUrl = await readDataUrl(chosen);
   const base64 = previewUrl.slice(previewUrl.indexOf(',') + 1);
-  return { base64, previewUrl, bytes: chosen.size };
+  return { base64, previewUrl, bytes: chosen.size, width: canvas.width, height: canvas.height };
 }

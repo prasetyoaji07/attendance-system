@@ -37,6 +37,8 @@ export function SelfieCamera({ open, title, onResult, onCancel, getOverlayLines,
   const [shot, setShot] = useState<JpegShot | null>(null);
   const [taking, setTaking] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // Rasio asli kamera, supaya kotak foto tidak memotong bagian bawah (tempat teks nama/jam/lokasi dicetak).
+  const [ratio, setRatio] = useState(4 / 3);
 
   // Dialog ditutup: kembali ke keadaan awal.
   useEffect(() => {
@@ -71,6 +73,7 @@ export function SelfieCamera({ open, title, onResult, onCancel, getOverlayLines,
         if (!video) return;
         video.srcObject = s;
         await video.play();
+        if (video.videoWidth && video.videoHeight) setRatio(video.videoWidth / video.videoHeight);
         if (!cancelled) setCam('live');
       })
       .catch((err: unknown) => {
@@ -141,7 +144,10 @@ export function SelfieCamera({ open, title, onResult, onCancel, getOverlayLines,
             : 'Cek fotonya. Kalau wajahmu terlihat jelas, pakai foto ini.'}
         </p>
 
-        <div className="relative mt-4 aspect-[4/3] w-full overflow-hidden rounded-lg bg-surface-2">
+        <div
+          className="relative mx-auto mt-4 overflow-hidden rounded-lg bg-surface-2"
+          style={{ aspectRatio: ratio, width: `min(100%, calc(55vh * ${ratio}))` }}
+        >
           {phase === 'preview' && shot ? (
             <img src={shot.previewUrl} alt="Hasil selfie" className="h-full w-full object-cover" />
           ) : failed ? (
