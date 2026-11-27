@@ -9,6 +9,8 @@ export interface User {
   userId: number;
   employeeId: number;
   nik: string;
+  /** Hanya ada (true) untuk akun demo: lokasi tidak diperiksa dan perangkat tidak perlu persetujuan. */
+  demo?: boolean;
   nama: string;
   role: Role;
   department: { id: number; nama: string };

@@ -15,6 +15,8 @@ export const createRequireDevice =
   (guard: DeviceGuard) =>
   async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
     if (!req.user) return next(AppError.unauthorized());
+    // Akun demo (DEMO_MODE) tidak terikat perangkat.
+    if (req.user.demo) return next();
     try {
       await guard.assertUsable(req.user.userId, req.headers[DEVICE_HEADER]);
       next();

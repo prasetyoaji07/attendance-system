@@ -120,7 +120,13 @@ export function createAttendanceService(deps: AttendanceDeps) {
       assertNoExistingCheckIn({ checkInAt: roster.checkInAt });
 
       // 3-5) Akurasi GPS, jarak ke lokasi (geofence), dan QR dinamis (QR hanya diperiksa jika dikirim).
-      const { distanceM } = assertPresence(input, roster.location, now, { secret: qrSecret, ttlSeconds: qrTtlSeconds });
+      const { distanceM } = assertPresence(
+        input,
+        roster.location,
+        now,
+        { secret: qrSecret, ttlSeconds: qrTtlSeconds },
+        { skipLocationCheck: user.demo === true },
+      );
 
       // 5b) Jalur tanpa QR: selfie wajib dan harus JPEG yang wajar (gagal cepat, belum ada yang disimpan).
       const method: CheckMethod = input.qr === undefined ? 'NO_QR' : 'QR';

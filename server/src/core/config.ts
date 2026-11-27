@@ -17,6 +17,8 @@ const schema = z.object({
   JWT_EXPIRES_IN: z.string().default('8h'),
   QR_SECRET: z.string().min(16, 'QR_SECRET minimal 16 karakter'),
   RUN_JOBS: bool,
+  /** Aktifkan aturan khusus akun demo (NIK DEMO01, DEMO02, ...): perangkat langsung aktif, lokasi tidak diperiksa. Default mati. */
+  DEMO_MODE: bool,
 });
 
 const parsed = schema.safeParse(process.env);

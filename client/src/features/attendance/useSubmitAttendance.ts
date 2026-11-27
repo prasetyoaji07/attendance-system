@@ -12,6 +12,8 @@ export interface SubmitInput {
   selfie?: string;
   /** Hanya dikirim saat check-out. Server yang memutuskan wajib atau tidaknya. */
   earlyLeaveReason?: EarlyLeaveReason;
+  /** Akun demo: posisi tetap yang dikirim tanpa meminta GPS. Kosong = ambil lokasi dari perangkat. */
+  position?: { lat: number; lng: number; accuracyM: number };
 }
 
 /**
@@ -22,7 +24,7 @@ export function useSubmitAttendance() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: SubmitInput) => {
-      const pos = await getPositionOnce();
+      const pos = input.position ?? (await getPositionOnce());
       const body = {
         lat: pos.lat,
         lng: pos.lng,

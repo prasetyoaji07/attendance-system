@@ -40,7 +40,7 @@ import {
 import type { ShiftDef } from '../src/utils/shift-time';
 
 const MONTHS_BACK = 11; // + bulan berjalan = 12 titik bulanan untuk grafik tahunan
-const DAYS_AHEAD = 30;
+const DAYS_AHEAD = 365;
 const INSERT_CHUNK = 500;
 
 const DRY_RUN = process.argv.includes('--dry-run');

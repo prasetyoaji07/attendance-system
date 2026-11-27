@@ -141,7 +141,13 @@ export function createCheckOutService(deps: CheckOutDeps) {
       }
 
       // 4-6) Akurasi GPS, jarak ke lokasi, dan QR dinamis (QR hanya diperiksa jika dikirim; sama dengan check-in).
-      const { distanceM } = assertPresence(input, latest.location, now, { secret: qrSecret, ttlSeconds: qrTtlSeconds });
+      const { distanceM } = assertPresence(
+        input,
+        latest.location,
+        now,
+        { secret: qrSecret, ttlSeconds: qrTtlSeconds },
+        { skipLocationCheck: user.demo === true },
+      );
 
       // 7) Alasan pulang awal: wajib jika sekarang belum jam selesai shift; kalau sudah, alasan yang dikirim diabaikan.
       const beforeEnd = isBeforeShiftEnd(now, window);

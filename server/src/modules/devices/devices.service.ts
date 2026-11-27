@@ -75,6 +75,11 @@ export function createDevicesService({ repo, audit, runInTransaction }: DevicesD
       if (!isValidDeviceId(deviceId)) {
         throw AppError.badRequest('ID perangkat tidak valid. Muat ulang aplikasi, lalu coba lagi.');
       }
+      // Akun demo (DEMO_MODE): perangkat apa pun langsung dianggap aktif dan tidak ada baris yang ditulis,
+      // supaya pengunjung portfolio tidak saling mengunci akun.
+      if (actor.demo) {
+        return { status: 'active', created: false, message: 'Akun demo: perangkat ini langsung bisa dipakai absen.' };
+      }
       const existing = await repo.findByUser(actor.userId);
       const decision = decideRegistration(existing, deviceId);
       if (decision.action === 'keep') {
@@ -108,6 +113,7 @@ export function createDevicesService({ repo, audit, runInTransaction }: DevicesD
 
     /** Status perangkat milik akun ini. ID perangkat orang lain tidak pernah dikembalikan. */
     async me(deviceId: unknown, actor: AuthUser): Promise<MyDevices> {
+      if (actor.demo) return { current: 'active', devices: [] };
       const devices = await repo.findByUser(actor.userId);
       const current = isValidDeviceId(deviceId) ? devices.find((d) => d.deviceId === deviceId) : undefined;
       return {

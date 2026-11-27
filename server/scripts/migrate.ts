@@ -22,7 +22,7 @@ async function main() {
   });
 
   await conn.query(
-    'CREATE TABLE IF NOT EXISTS _migrations (name VARCHAR(255) PRIMARY KEY, run_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)',
+    'CREATE TABLE IF NOT EXISTS _migrations (name VARCHAR(191) PRIMARY KEY, run_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)',
   );
   const [rows] = await conn.query('SELECT name FROM _migrations');
   const done = new Set((rows as { name: string }[]).map((r) => r.name));

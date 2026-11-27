@@ -8,6 +8,8 @@ export interface AuthUser {
   userId: number;
   employeeId: number;
   role: Role;
+  /** Hanya ada (true) untuk akun demo saat DEMO_MODE aktif. Diisi saat login. */
+  demo?: boolean;
 }
 
 declare module 'express-serve-static-core' {

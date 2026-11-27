@@ -28,6 +28,8 @@ export interface AuthDeps {
   repo: AuthRepository;
   verifyPassword(plain: string, hash: string | null): Promise<boolean>;
   signToken(user: AuthUser): string;
+  /** Apakah NIK ini akun demo yang aturan khususnya sedang aktif (DEMO_MODE + pola NIK). Default: tidak pernah. */
+  isDemo?(nik: string): boolean;
 }
 
 export interface PublicUser {
@@ -38,9 +40,11 @@ export interface PublicUser {
   role: Role;
   department: { id: number; nama: string };
   atasanId: number | null;
+  /** Hanya ada (true) untuk akun demo. Client memakainya untuk melewati cek GPS di layar. */
+  demo?: boolean;
 }
 
-const toPublicUser = (a: AccountRecord): PublicUser => ({
+const toPublicUser = (a: AccountRecord, demo = false): PublicUser => ({
   userId: a.userId,
   employeeId: a.employeeId,
   nik: a.nik,
@@ -48,9 +52,11 @@ const toPublicUser = (a: AccountRecord): PublicUser => ({
   role: a.role,
   department: { id: a.departmentId, nama: a.departmentNama },
   atasanId: a.atasanId,
+  ...(demo ? { demo: true } : {}),
 });
 
-export function createAuthService({ repo, verifyPassword, signToken }: AuthDeps) {
+export function createAuthService({ repo, verifyPassword, signToken, isDemo }: AuthDeps) {
+  const demoOf = (a: AccountRecord): boolean => isDemo?.(a.nik) === true;
   return {
     async login(nik: string, password: string): Promise<{ token: string; user: PublicUser }> {
       const account = await repo.findByNik(nik);
@@ -64,8 +70,14 @@ export function createAuthService({ repo, verifyPassword, signToken }: AuthDeps)
       if (!account.aktif) {
         throw AppError.forbidden('Akun kamu sudah nonaktif. Hubungi HRD kalau ini keliru.');
       }
-      const token = signToken({ userId: account.userId, employeeId: account.employeeId, role: account.role });
-      return { token, user: toPublicUser(account) };
+      const demo = demoOf(account);
+      const token = signToken({
+        userId: account.userId,
+        employeeId: account.employeeId,
+        role: account.role,
+        ...(demo ? { demo: true } : {}),
+      });
+      return { token, user: toPublicUser(account, demo) };
     },
 
     /** Data terbaru dari DB (bukan dari isi token), supaya perubahan role/status langsung terasa. */
@@ -74,7 +86,7 @@ export function createAuthService({ repo, verifyPassword, signToken }: AuthDeps)
       if (!account || !account.aktif) {
         throw AppError.unauthorized('Sesi tidak valid. Silakan login lagi.');
       }
-      return toPublicUser(account);
+      return toPublicUser(account, demoOf(account));
     },
   };
 }

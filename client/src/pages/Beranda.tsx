@@ -60,7 +60,9 @@ export default function Beranda() {
   const today = useToday();
   const data = today.data;
 
-  const needsLocation = data?.status === 'NOT_CHECKED_IN' || data?.status === 'CHECKED_IN';
+  // Akun demo tidak memakai GPS: server tidak memeriksa lokasi untuknya, jadi pengunjung bisa mencoba dari mana saja.
+  const demo = user?.demo === true;
+  const needsLocation = !demo && (data?.status === 'NOT_CHECKED_IN' || data?.status === 'CHECKED_IN');
   const { geo, refresh } = useGeolocation(needsLocation);
   const [reason, setReason] = useState<EarlyLeaveReason | ''>('');
   const [scanning, setScanning] = useState(false);
@@ -136,7 +138,14 @@ export default function Beranda() {
   function send(proof: { qr: string } | { selfie: string }) {
     setNotice(null);
     submit.mutate(
-      { mode, ...proof, earlyLeaveReason: mode === 'out' && reason ? reason : undefined },
+      {
+        mode,
+        ...proof,
+        earlyLeaveReason: mode === 'out' && reason ? reason : undefined,
+        ...(demo && roster
+          ? { position: { lat: roster.location.lat, lng: roster.location.lng, accuracyM: 0 } }
+          : {}),
+      },
       {
         onSuccess: (res) =>
           setNotice({
@@ -168,6 +177,18 @@ export default function Beranda() {
     const action = mode === 'out' ? 'Absen Pulang' : 'Absen Masuk';
     if (submit.isPending) {
       btn = { state: 'sending', label: 'Mengirim...' };
+    } else if (demo) {
+      // Akun demo: tanpa GPS dan tanpa QR. Langsung buka kamera selfie.
+      if (showEarlyReason && !reason) btn = { state: 'idle', label: 'Pilih alasan dulu' };
+      else
+        btn = {
+          state: 'ready',
+          label: action,
+          onClick: () => {
+            setNotice(null);
+            setSelfieOpen(true);
+          },
+        };
     } else if (geo.status === 'idle' || geo.status === 'locating') {
       btn = { state: 'locating', label: 'Mencari lokasi...' };
     } else if (geo.status === 'ready') {
@@ -228,7 +249,13 @@ export default function Beranda() {
         <section className="flex flex-col items-center gap-3">
           <AttendanceButton state={btn.state} label={btn.label} detail={btn.detail} onClick={btn.onClick} />
 
-          {btn.state === 'ready' && (
+          {btn.state === 'ready' && demo && (
+            <p className="max-w-md text-center text-caption text-muted">
+              Akun demo: absen cukup dengan selfie, lokasi tidak diperiksa. Bisa dicoba dari mana saja.
+            </p>
+          )}
+
+          {btn.state === 'ready' && !demo && (
             <div className="flex flex-col items-center gap-1">
               <Button
                 variant="secondary"
@@ -242,6 +269,14 @@ export default function Beranda() {
               <p className="max-w-md text-center text-caption text-muted">
                 QR tidak bisa discan? Absen pakai selfie. Absenmu tetap sah dan HRD bisa mengecek fotonya.
               </p>
+            </div>
+          )}
+
+          {demo && roster && (
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <Chip icon={<MapPin size={14} strokeWidth={1.75} aria-hidden="true" />}>
+                Mode demo, lokasi tidak diperiksa ({roster.location.nama})
+              </Chip>
             </div>
           )}
 
